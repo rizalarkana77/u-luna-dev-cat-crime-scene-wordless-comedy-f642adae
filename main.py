@@ -52,7 +52,7 @@ LEAF = (88, 158, 84)
 LEAF_DARK = (62, 128, 66)
 MUG = (84, 128, 178)
 MUG_DARK = (62, 102, 148)
-COFFEE = (110, 72, 44)
+COFFEE = (134, 86, 48)
 GOLD = (250, 196, 80)
 BLUSH = (248, 170, 140)
 SHADOW = (90, 58, 40)
@@ -224,12 +224,13 @@ def sparkle(cv, cx, cy, r, color=GOLD):
 
 
 def paw_print(cv, cx, cy, deg, scale=1.0, color=SOIL_DARK):
-    cv.ellipse_rot(cx, cy, 17 * scale, 13 * scale, deg, color, alpha=0.85)
+    """Soil paw print: one pad, four toe beans in an arc above it."""
+    cv.ellipse_rot(cx, cy, 18 * scale, 14 * scale, deg, color, alpha=0.9)
     a = math.radians(deg)
-    for off in (-20, -7, 7, 20):
-        tx = cx + math.cos(a) * -20 * scale + math.cos(a + math.pi / 2) * off * scale
-        ty = cy + math.sin(a) * -20 * scale + math.sin(a + math.pi / 2) * off * scale
-        cv.ellipse(tx, ty, 6 * scale, 6 * scale, color, alpha=0.85)
+    for off_x, off_y in ((-24, -14), (-9, -24), (9, -24), (24, -14)):
+        tx = cx + (off_x * math.cos(a) - off_y * math.sin(a)) * scale
+        ty = cy + (off_x * math.sin(a) + off_y * math.cos(a)) * scale
+        cv.ellipse(tx, ty, 7 * scale, 8 * scale, color, alpha=0.9)
 
 
 def leaf(cv, cx, cy, length, deg, color=LEAF):
@@ -288,6 +289,7 @@ def draw_scene(cv):
     cv.ellipse(292, 932, 62, 18, COFFEE)
     for x, y, r in ((66, 940, 12), (330, 902, 10), (356, 936, 8), (96, 872, 8)):
         cv.ellipse(x, y, r, r * 0.6, COFFEE)
+    cv.ellipse(168, 908, 68, 12, (202, 152, 102), alpha=0.55)  # glossy sheen
     # Soil spilling out of the fallen pot, spreading left.
     cv.ellipse(612, 916, 190, 44, SOIL)
     cv.ellipse(516, 896, 118, 34, SOIL)
@@ -299,10 +301,10 @@ def draw_scene(cv):
         cv.ellipse(x, y, r, r * 0.62, SOIL_DARK)
 
     # ---- Tail curling round the left side, tip up ----
-    cv.o_bezier((300, 846), (168, 868), (150, 726), (232, 668), 52, CAT)
-    cv.bezier((196, 812), (176, 790), (172, 764), (182, 740), 16, CAT_STRIPE)
-    cv.bezier((172, 736), (178, 712), (192, 692), (212, 680), 16, CAT_STRIPE)
-    cv.ellipse(238, 660, 30, 30, CREAM)                  # pale tail tip
+    cv.o_bezier((300, 846), (148, 862), (130, 700), (216, 634), 52, CAT)
+    cv.bezier((178, 816), (156, 792), (150, 764), (158, 738), 16, CAT_STRIPE)
+    cv.bezier((150, 730), (154, 704), (168, 682), (188, 666), 16, CAT_STRIPE)
+    cv.o_ellipse(222, 628, 27, 27, CREAM, ow=6)          # pale tail tip
 
     # ---- Body: sitting bolt upright, chest puffed ----
     cv.o_ellipse(300, 822, 108, 96, CAT)                 # left haunch
@@ -343,13 +345,17 @@ def draw_scene(cv):
     cv.ellipse(262, 843, 15, 33, COFFEE)
 
     # ---- Front legs: one planted, one resting on the trophy ----
+    # Right leg first, starting deep inside the torso; the chest
+    # is redrawn over its shoulder so the leg emerges naturally
+    # instead of ending in a floating capsule cap on the chest.
+    cv.o_line((496, 678), (664, 722), 62, CAT)           # right leg to pot
+    cv.o_ellipse(428, 700, 112, 176, CREAM, ow=6)        # chest over shoulder
+    cv.line((592, 678), (612, 726), 11, CAT_STRIPE)
     cv.o_line((356, 724), (348, 884), 66, CAT)           # left leg
     cv.line((322, 800), (382, 800), 11, CAT_STRIPE)
     cv.o_ellipse(348, 898, 52, 30, CREAM)                # left paw
     cv.line((330, 884), (330, 906), 6, INK)              # toe lines
     cv.line((356, 882), (356, 906), 6, INK)
-    cv.o_line((520, 660), (664, 722), 62, CAT)           # right leg to pot
-    cv.line((566, 664), (590, 716), 11, CAT_STRIPE)
     cv.o_ellipse(682, 728, 54, 34, CREAM)                # paw ON the pot
     cv.line((664, 714), (664, 738), 6, INK)
     cv.line((692, 712), (692, 738), 6, INK)
@@ -374,22 +380,22 @@ def draw_scene(cv):
         cv.ellipse(cx, 352, 19, 26, PUPIL)
         cv.ellipse(cx - 7, 340, 7, 9, EYE_WHITE)
         cv.ellipse(cx + 8, 364, 4, 5, EYE_WHITE)
-    # Muzzle lifted high, small smug smile.
-    cv.o_ellipse(428, 452, 108, 76, CREAM, ow=6)
-    cv.o_polygon([(404, 414), (452, 414), (428, 442)], NOSE, ow=5)
-    cv.line((428, 442), (428, 460), 7, INK)
-    cv.arc(404, 452, 26, 20, 15, 150, 8, INK)            # smile left
-    cv.arc(456, 448, 28, 22, 20, 165, 8, INK)            # smug smile right
+    # Muzzle lifted high (chin up), small smug smile.
+    cv.o_ellipse(428, 444, 108, 76, CREAM, ow=6)
+    cv.o_polygon([(404, 404), (452, 404), (428, 432)], NOSE, ow=5)
+    cv.line((428, 432), (428, 450), 7, INK)
+    cv.arc(404, 442, 26, 20, 15, 150, 8, INK)            # smile left
+    cv.arc(456, 438, 28, 22, 20, 165, 8, INK)            # smug smile right
     # Whiskers.
     for dy, tilt in ((-16, -14), (2, 0), (20, 16)):
-        cv.line((330, 448 + dy), (212, 448 + dy + tilt), 6, INK)
-        cv.line((526, 448 + dy), (644, 448 + dy + tilt), 6, INK)
+        cv.line((330, 440 + dy), (212, 440 + dy + tilt), 6, INK)
+        cv.line((526, 440 + dy), (644, 440 + dy + tilt), 6, INK)
 
-    # ---- Soil paw prints leading away from the scene ----
-    paw_print(cv, 600, 966, -24)
-    paw_print(cv, 700, 986, -18, scale=0.92)
-    paw_print(cv, 806, 972, -30, scale=0.85)
-    paw_print(cv, 486, 978, -12, scale=0.95)
+    # ---- Soil paw prints leading away across the teal rug ----
+    paw_print(cv, 470, 962, -14, scale=1.05)
+    paw_print(cv, 618, 958, -10, scale=1.1)
+    paw_print(cv, 724, 970, -16, scale=1.0)
+    paw_print(cv, 828, 952, -8, scale=0.9)
 
     # ---- Pride sparkles around the innocent face ----
     sparkle(cv, 206, 300, 34)
